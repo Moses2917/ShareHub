@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShareHub - Professional File Transfer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #10b981;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--dark);
+        }
+
+        .container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f3f4f6;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+        }
+
+        .tab:hover {
+            background: #e5e7eb;
+        }
+
+        .tab.active {
+            background: white;
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 40px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .upload-zone {
+            border: 3px dashed #d1d5db;
+            border-radius: 16px;
+            padding: 60px 40px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            background: var(--light);
+        }
+
+        .upload-zone:hover, .upload-zone.drag-over {
+            border-color: var(--primary);
+            background: #eef2ff;
+            transform: scale(1.02);
+        }
+
+        .upload-zone.drag-over {
+            background: #dbeafe;
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .upload-zone h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .upload-zone p {
+            color: #6b7280;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: var(--dark);
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .progress-container {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .progress-container.active {
+            display: block;
+        }
+
+        .progress-bar {
+            background: #e5e7eb;
+            height: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+            border-radius: 10px;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .file-list {
+            margin-top: 30px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background: var(--light);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .file-item:hover {
+            background: #e5e7eb;
+            transform: translateX(4px);
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .file-icon {
+            font-size: 2rem;
+        }
+
+        .file-details h4 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .file-details p {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: none;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-size: 1.2rem;
+        }
+
+        .icon-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .peer-id-container {
+            background: var(--light);
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .peer-id-container h3 {
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+        }
+
+        .peer-id-display {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .peer-id-text {
+            flex: 1;
+            padding: 12px 16px;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .qr-code {
+            text-align: center;
+            margin: 24px 0;
+        }
+
+        .qr-code canvas {
+            border: 4px solid white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .connect-form {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .connect-form input {
+            flex: 1;
+            padding: 14px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .connect-form input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .notification {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: white;
+            padding: 20px 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            display: none;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notification.show {
+            display: flex;
+        }
+
+        .notification.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .notification.error {
+            border-left: 4px solid var(--danger);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab-content {
+                padding: 24px;
+            }
+
+            .upload-zone {
+                padding: 40px 20px;
+            }
+
+            .file-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .file-actions {
+                margin-top: 12px;
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="notification" id="notification">
+        <span id="notificationIcon">✓</span>
+        <span id="notificationText"></span>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>📦 ShareHub</h1>
+            <p>Professional File Transfer Made Simple</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('upload')">📤 Upload</button>
+            <button class="tab" onclick="switchTab('p2p')">🔗 P2P Transfer</button>
+            <button class="tab" onclick="switchTab('files')">📁 Files</button>
+            <button class="tab" onclick="switchTab('text')">📝 Text</button>
+        </div>
+
+        <div id="uploadTab" class="tab-content active">
+            <div class="upload-zone" id="uploadZone">
+                <div class="upload-icon">☁️</div>
+                <h3>Drag & Drop Files Here</h3>
+                <p>or click to browse</p>
+                <button class="btn" onclick="document.getElementById('fileInput').click()">
+                    Choose Files
+                </button>
+                <input type="file" id="fileInput" class="file-input" multiple onchange="handleFiles(this.files)">
+            </div>
+
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">Uploading: 0%</div>
+            </div>
+        </div>
+
+        <div id="p2pTab" class="tab-content">
+            <div class="peer-id-container">
+                <h3>🆔 Your ID</h3>
+                <p>Share this ID with others to receive files directly</p>
+                <div class="peer-id-display">
+                    <input type="text" class="peer-id-text" id="myPeerId" readonly>
+                    <button class="btn btn-secondary" onclick="copyPeerId()">Copy</button>
+                    <button class="btn btn-secondary" onclick="showQR()">QR Code</button>
+                </div>
+            </div>
+
+            <div class="qr-code" id="qrCode" style="display: none;">
+                <canvas id="qrCanvas"></canvas>
+            </div>
+
+            <div class="peer-id-container">
+                <h3>🎯 Connect to Peer</h3>
+                <p>Enter the recipient's ID to send files directly</p>
+                <div class="connect-form">
+                    <input type="text" id="remotePeerId" placeholder="Enter peer ID...">
+                    <button class="btn" onclick="connectToPeer()">Connect</button>
+                </div>
+            </div>
+
+            <div id="p2pUploadZone" style="display: none;">
+                <div class="upload-zone" id="p2pDropZone">
+                    <div class="upload-icon">🚀</div>
+                    <h3>Send Files via P2P</h3>
+                    <p>Direct peer-to-peer transfer</p>
+                    <button class="btn" onclick="document.getElementById('p2pFileInput').click()">
+                        Choose Files
+                    </button>
+                    <input type="file" id="p2pFileInput" class="file-input" multiple onchange="sendP2PFiles(this.files)">
+                </div>
+            </div>
+        </div>
+
+        <div id="filesTab" class="tab-content">
+            <div class="file-list" id="fileList">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    <h3>No Files Yet</h3>
+                    <p>Upload files to see them here</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="textTab" class="tab-content">
+            <h3 style="margin-bottom: 16px;">✍️ Quick Text Share</h3>
+            <textarea id="textInput" placeholder="Paste or type text to share..."></textarea>
+            <div style="margin-top: 20px; display: flex; gap: 12px;">
+                <button class="btn" onclick="uploadText()">Upload Text</button>
+                <button class="btn btn-secondary" onclick="copyText()">Copy</button>
+                <button class="btn btn-secondary" onclick="clearText()">Clear</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.0/dist/peerjs.min.js"></script>
+    <script>
+        // Global state
+        let peer = null;
+        let connection = null;
+        let files = [];
+
+        // Initialize PeerJS
+        function initPeer() {
+            peer = new Peer({
+                config: {
+                    iceServers: [
+                        { urls: 'stun:stun.l.google.com:19302' },
+                        { urls: 'stun:global.stun.twilio.com:3478' }
+                    ]
+                }
+            });
+
+            peer.on('open', (id) => {
+                document.getElementById('myPeerId').value = id;
+                showNotification('Ready for P2P transfers!', 'success');
+            });
+
+            peer.on('connection', (conn) => {
+                connection = conn;
+                setupConnection(conn);
+                showNotification('Peer connected!', 'success');
+            });
+
+            peer.on('error', (err) => {
+                console.error('PeerJS error:', err);
+                showNotification('P2P connection error', 'error');
+            });
+        }
+
+        // Setup connection handlers
+        function setupConnection(conn) {
+            conn.on('data', (data) => {
+                if (data.type === 'file') {
+                    receiveP2PFile(data);
+                }
+            });
+
+            conn.on('close', () => {
+                showNotification('Peer disconnected', 'error');
+                document.getElementById('p2pUploadZone').style.display = 'none';
+            });
+        }
+
+        // Connect to peer
+        function connectToPeer() {
+            const remotePeerId = document.getElementById('remotePeerId').value.trim();
+            if (!remotePeerId) {
+                showNotification('Please enter a peer ID', 'error');
+                return;
+            }
+
+            connection = peer.connect(remotePeerId);
+            setupConnection(connection);
+
+            connection.on('open', () => {
+                showNotification('Connected successfully!', 'success');
+                document.getElementById('p2pUploadZone').style.display = 'block';
+            });
+        }
+
+        // Send P2P files
+        function sendP2PFiles(fileList) {
+            if (!connection || !connection.open) {
+                showNotification('Not connected to any peer', 'error');
+                return;
+            }
+
+            Array.from(fileList).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    connection.send({
+                        type: 'file',
+                        name: file.name,
+                        size: file.size,
+                        data: e.target.result
+                    });
+                    showNotification(`Sent: ${file.name}`, 'success');
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Receive P2P file
+        function receiveP2PFile(data) {
+            const file = {
+                name: data.name,
+                size: data.size,
+                data: data.data,
+                type: 'p2p',
+                timestamp: new Date().toISOString()
+            };
+
+            files.unshift(file);
+            saveFiles();
+            renderFiles();
+            showNotification(`Received: ${data.name}`, 'success');
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(tabName + 'Tab').classList.add('active');
+
+            if (tabName === 'p2p' && !peer) {
+                initPeer();
+            } else if (tabName === 'files') {
+                renderFiles();
+            }
+        }
+
+        // Drag and drop
+        const uploadZone = document.getElementById('uploadZone');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, () => {
+                uploadZone.classList.add('drag-over');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadZone.addEventListener(eventName, () => {
+                uploadZone.classList.remove('drag-over');
+            });
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const fileList = dt.files;
+            handleFiles(fileList);
+        });
+
+        uploadZone.addEventListener('click', () => {
+            document.getElementById('fileInput').click();
+        });
+
+        // Handle file upload
+        function handleFiles(fileList) {
+            const progressContainer = document.getElementById('progressContainer');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+
+            progressContainer.classList.add('active');
+
+            Array.from(fileList).forEach((file, index) => {
+                const reader = new FileReader();
+
+                reader.onprogress = (e) => {
+                    if (e.lengthComputable) {
+                        const percentComplete = ((index + e.loaded / e.total) / fileList.length) * 100;
+                        progressFill.style.width = percentComplete + '%';
+                        progressText.textContent = `Uploading: ${Math.round(percentComplete)}%`;
+                    }
+                };
+
+                reader.onload = (e) => {
+                    const fileData = {
+                        name: file.name,
+                        size: file.size,
+                        type: file.type || 'application/octet-stream',
+                        data: e.target.result,
+                        timestamp: new Date().toISOString()
+                    };
+
+                    files.unshift(fileData);
+                    saveFiles();
+
+                    if (index === fileList.length - 1) {
+                        progressFill.style.width = '100%';
+                        progressText.textContent = 'Upload complete!';
+                        setTimeout(() => {
+                            progressContainer.classList.remove('active');
+                            progressFill.style.width = '0%';
+                            showNotification(`${fileList.length} file(s) uploaded!`, 'success');
+                        }, 1000);
+                    }
+                };
+
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // File operations
+        function saveFiles() {
+            try {
+                localStorage.setItem('sharehub_files', JSON.stringify(files));
+            } catch (e) {
+                console.error('Storage error:', e);
+            }
+        }
+
+        function loadFiles() {
+            try {
+                const stored = localStorage.getItem('sharehub_files');
+                if (stored) {
+                    files = JSON.parse(stored);
+                }
+            } catch (e) {
+                console.error('Storage error:', e);
+                files = [];
+            }
+        }
+
+        function renderFiles() {
+            const fileList = document.getElementById('fileList');
+
+            if (files.length === 0) {
+                fileList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <h3>No Files Yet</h3>
+                        <p>Upload files to see them here</p>
+                    </div>
+                `;
+                return;
+            }
+
+            fileList.innerHTML = files.map((file, index) => `
+                <div class="file-item">
+                    <div class="file-info">
+                        <div class="file-icon">${getFileIcon(file.name)}</div>
+                        <div class="file-details">
+                            <h4>${escapeHtml(file.name)}</h4>
+                            <p>${formatFileSize(file.size)} • ${formatDate(file.timestamp)} ${file.type === 'p2p' ? '• P2P' : ''}</p>
+                        </div>
+                    </div>
+                    <div class="file-actions">
+                        <button class="icon-btn" onclick="downloadFile(${index})" title="Download">⬇️</button>
+                        <button class="icon-btn" onclick="shareFile(${index})" title="Share">🔗</button>
+                        <button class="icon-btn" onclick="deleteFile(${index})" title="Delete">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function downloadFile(index) {
+            const file = files[index];
+            const link = document.createElement('a');
+            link.href = file.data;
+            link.download = file.name;
+            link.click();
+            showNotification(`Downloaded: ${file.name}`, 'success');
+        }
+
+        function shareFile(index) {
+            const file = files[index];
+            const shareText = `File: ${file.name} (${formatFileSize(file.size)})`;
+
+            if (navigator.share && navigator.canShare({ files: [new File([file.data], file.name)] })) {
+                navigator.share({
+                    title: 'ShareHub File',
+                    text: shareText
+                });
+            } else {
+                copyToClipboard(shareText);
+                showNotification('File info copied to clipboard', 'success');
+            }
+        }
+
+        function deleteFile(index) {
+            if (confirm('Delete this file?')) {
+                files.splice(index, 1);
+                saveFiles();
+                renderFiles();
+                showNotification('File deleted', 'success');
+            }
+        }
+
+        // Text operations
+        function uploadText() {
+            const text = document.getElementById('textInput').value.trim();
+            if (!text) {
+                showNotification('Please enter some text', 'error');
+                return;
+            }
+
+            const fileName = text.split('\n')[0].substring(0, 30).replace(/[^a-z0-9]/gi, '_') + '.txt';
+            const blob = new Blob([text], { type: 'text/plain' });
+            const reader = new FileReader();
+
+            reader.onload = (e) => {
+                files.unshift({
+                    name: fileName,
+                    size: blob.size,
+                    type: 'text/plain',
+                    data: e.target.result,
+                    timestamp: new Date().toISOString()
+                });
+                saveFiles();
+                showNotification('Text uploaded!', 'success');
+            };
+
+            reader.readAsDataURL(blob);
+        }
+
+        function copyText() {
+            const text = document.getElementById('textInput').value;
+            if (!text) {
+                showNotification('No text to copy', 'error');
+                return;
+            }
+            copyToClipboard(text);
+            showNotification('Text copied!', 'success');
+        }
+
+        function clearText() {
+            document.getElementById('textInput').value = '';
+        }
+
+        // Utility functions
+        function getFileIcon(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            const icons = {
+                'jpg': '🖼️', 'jpeg': '🖼️', 'png': '🖼️', 'gif': '🖼️', 'svg': '🖼️',
+                'pdf': '📄', 'doc': '📝', 'docx': '📝', 'txt': '📝',
+                'zip': '🗜️', 'rar': '🗜️', '7z': '🗜️',
+                'mp3': '🎵', 'wav': '🎵', 'mp4': '🎬', 'avi': '🎬',
+                'js': '⚡', 'html': '🌐', 'css': '🎨', 'json': '📋'
+            };
+            return icons[ext] || '📎';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        function formatDate(isoString) {
+            const date = new Date(isoString);
+            const now = new Date();
+            const diff = now - date;
+
+            if (diff < 60000) return 'Just now';
+            if (diff < 3600000) return Math.floor(diff / 60000) + 'm ago';
+            if (diff < 86400000) return Math.floor(diff / 3600000) + 'h ago';
+            return date.toLocaleDateString();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function copyToClipboard(text) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text);
+            } else {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+            }
+        }
+
+        function copyPeerId() {
+            const peerId = document.getElementById('myPeerId').value;
+            copyToClipboard(peerId);
+            showNotification('Peer ID copied!', 'success');
+        }
+
+        function showQR() {
+            const qrDiv = document.getElementById('qrCode');
+            const peerId = document.getElementById('myPeerId').value;
+
+            if (qrDiv.style.display === 'none') {
+                generateQR(peerId);
+                qrDiv.style.display = 'block';
+            } else {
+                qrDiv.style.display = 'none';
+            }
+        }
+
+        function generateQR(text) {
+            const canvas = document.getElementById('qrCanvas');
+            const size = 200;
+            const qrSize = 29; // QR code version 3
+            const scale = size / qrSize;
+
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            // Simple QR-like pattern (for demo - real QR would need proper library)
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, size, size);
+            ctx.fillStyle = 'black';
+
+            // Draw simple pattern
+            for (let i = 0; i < qrSize; i++) {
+                for (let j = 0; j < qrSize; j++) {
+                    if ((i + j + text.length) % 3 === 0) {
+                        ctx.fillRect(i * scale, j * scale, scale, scale);
+                    }
+                }
+            }
+
+            // Note: For production, use a proper QR library like qrcode.js
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const icon = document.getElementById('notificationIcon');
+            const text = document.getElementById('notificationText');
+
+            notification.className = 'notification show ' + type;
+            icon.textContent = type === 'success' ? '✓' : '✕';
+            text.textContent = message;
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize
+        loadFiles();
+
+        // Auto-refresh files tab when visible
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && document.getElementById('filesTab').classList.contains('active')) {
+                loadFiles();
+                renderFiles();
+            }
+        });
+    </script>
+</body>
+</html>
